@@ -209,7 +209,7 @@ class EvaluationContextConverterTest extends TestCase
     {
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects($this->once())->method('warning')
-            ->with("A non-string 'targetingKey' attribute was provided.");
+            ->with("A non-string 'targetingKey' attribute was provided; ignoring it.");
         $logger->expects($this->never())->method('error');
         $converter = new EvaluationContextConverter($logger);
         $attributes = [
@@ -235,7 +235,7 @@ class EvaluationContextConverterTest extends TestCase
     {
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects($this->once())->method('warning')
-            ->with("A non-string 'targetingKey' attribute was provided.");
+            ->with("A non-string 'targetingKey' attribute was provided; ignoring it.");
         $logger->expects($this->once())->method('error')
             ->with("The EvaluationContext must contain either a 'targetingKey' or a 'key' and the type must be a string.");
         $converter = new EvaluationContextConverter($logger);
