@@ -112,8 +112,8 @@ class EvaluationContextConverter
             $targetingKey = $attributes["targetingKey"] ?? null;
 
             if ($targetingKey !== null && !is_string($targetingKey)) {
-                // We need to log some warning about the wrong type of the targeting key here
-                continue;
+                $this->logger->warning("A non-string 'targetingKey' attribute was provided; ignoring it.");
+                $targetingKey = null;
             }
 
             $targetingKey = $this->getTargetingKey($targetingKey, $key);

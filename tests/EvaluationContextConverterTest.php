@@ -205,6 +205,52 @@ class EvaluationContextConverterTest extends TestCase
         $this->assertArrayNotHasKey("targetingKey", $contextJson);
     }
 
+    public function testMultiContextNonStringTargetingKeyFallsBackToKey(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('warning')
+            ->with("A non-string 'targetingKey' attribute was provided; ignoring it.");
+        $logger->expects($this->never())->method('error');
+        $converter = new EvaluationContextConverter($logger);
+        $attributes = [
+            'kind' => 'multi',
+            'user' => ['targetingKey' => 42, 'key' => 'user-key', 'name' => 'User name'],
+            'org' => ['key' => 'org-key']
+        ];
+        $context = new EvaluationContext(null, new Attributes($attributes));
+
+        $ldContext = $converter->toLdContext($context);
+
+        $this->assertTrue($ldContext->isValid());
+        $this->assertEquals(2, $ldContext->getIndividualContextCount());
+
+        /** @var \LaunchDarkly\LDContext */
+        $userContext = $ldContext->getIndividualContext("user");
+        $this->assertEquals("user-key", $userContext->getKey());
+        $this->assertEquals("User name", $userContext->getName());
+        $this->assertArrayNotHasKey("targetingKey", $userContext->jsonSerialize());
+    }
+
+    public function testMultiContextNonStringTargetingKeyWithoutKeyProducesInvalidContext(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('warning')
+            ->with("A non-string 'targetingKey' attribute was provided; ignoring it.");
+        $logger->expects($this->once())->method('error')
+            ->with("The EvaluationContext must contain either a 'targetingKey' or a 'key' and the type must be a string.");
+        $converter = new EvaluationContextConverter($logger);
+        $attributes = [
+            'kind' => 'multi',
+            'user' => ['targetingKey' => false],
+            'org' => ['key' => 'org-key']
+        ];
+        $context = new EvaluationContext(null, new Attributes($attributes));
+
+        $ldContext = $converter->toLdContext($context);
+
+        $this->assertFalse($ldContext->isValid());
+    }
+
     public function testMultiContextIgnoresNestedKindAttribute(): void
     {
         $attributes = [
