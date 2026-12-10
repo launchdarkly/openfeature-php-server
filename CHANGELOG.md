@@ -3,6 +3,13 @@
 All notable changes to the LaunchDarkly OpenFeature provider for the Server-Side SDK for PHP will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org).
 
 
+## [2.1.4](https://github.com/launchdarkly/openfeature-php-server/compare/2.1.3...2.1.4) (2026-12-10)
+
+
+### Bug Fixes
+
+* Treat a non-string targetingKey in a multi-context as absent ([#49](https://github.com/launchdarkly/openfeature-php-server/issues/49)) ([a370103](https://github.com/launchdarkly/openfeature-php-server/commit/a370103f58bf9233a50889bbc5633adf92b63409))
+
 ## [2.1.3](https://github.com/launchdarkly/openfeature-php-server/compare/2.1.2...2.1.3) (2026-12-02)
 
 
