@@ -32,7 +32,7 @@ This matrix mirrors the [feature matrix of the OpenFeature SDK for PHP](https://
 | ✅      | Extending                       | The provider is constructed with an SDK key and the options of the underlying LaunchDarkly client, so LaunchDarkly features outside OpenFeature remain available through a separately constructed `LDClient`.     |
 | ❌      | Named clients                   | Not supported — not available in the OpenFeature PHP SDK, which holds a single provider for the whole API ([php-sdk#93](https://github.com/open-feature/php-sdk/issues/93)).                                       |
 | ❌      | Eventing                        | Not supported — not available in the OpenFeature PHP SDK ([php-sdk#93](https://github.com/open-feature/php-sdk/issues/93)). The PHP provider is also request-scoped and holds no streaming data source to report on. |
-| ❌      | Initialization                  | Not supported — the OpenFeature PHP SDK provider interface has no initialization method, so there is nothing for the provider to implement or to bound with a timeout.                                             |
+| ❌      | Initialization                  | Not supported — the OpenFeature PHP SDK provider interface has no initialization method. See [Initialization](#initialization).                                                                                    |
 | ❌      | Shutdown                        | Not supported — not available in the OpenFeature PHP SDK ([php-sdk#93](https://github.com/open-feature/php-sdk/issues/93)).                                                                                       |
 | ❌      | Tracking                        | Not supported — the OpenFeature PHP SDK provider interface has no `track` method. LaunchDarkly custom events can be sent through an `LDClient` directly.                                                          |
 | ❌      | Transaction Context Propagation | Not supported — not available in the OpenFeature PHP SDK, which has no transaction context.                                                                                                                       |
@@ -73,6 +73,12 @@ $api->setProvider($provider);
 Refer to the [SDK reference guide](https://docs.launchdarkly.com/sdk/server-side/php) for instructions on getting started with using the SDK.
 
 For information on using the OpenFeature client please refer to the [OpenFeature Documentation](https://docs.openfeature.dev/docs/reference/concepts/evaluation-api/).
+
+### Initialization
+
+The provider constructs the LaunchDarkly client synchronously, and OpenFeature's `setProvider()` registers the provider without waiting for flag data. The PHP SDK retrieves flag data during evaluation rather than at startup. It can also read from a persistent store in [Relay Proxy daemon mode](https://docs.launchdarkly.com/sdk/server-side/php#using-the-relay-proxy).
+
+If flag data is unavailable at evaluation time, the evaluation returns a default value and the evaluation details report an error. For HTTP requests, pass `connect_timeout` (time to establish a connection) and `timeout` (total request time) in the provider's options array. Both default to three seconds and limit HTTP requests, not initialization.
 
 ## OpenFeature Specific Considerations
 
