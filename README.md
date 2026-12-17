@@ -78,8 +78,6 @@ For information on using the OpenFeature client please refer to the [OpenFeature
 
 The provider constructs the LaunchDarkly client synchronously, and OpenFeature's `setProvider()` registers the provider without waiting for flag data. The PHP SDK retrieves flag data during evaluation rather than at startup. It can also read from a persistent store in [Relay Proxy daemon mode](https://docs.launchdarkly.com/sdk/server-side/php#using-the-relay-proxy).
 
-There is no separate initialization step to wait for in PHP, so neither a timed wait nor an indefinite wait applies. For SDKs that do support waiting for initialization, use a finite timeout. LaunchDarkly [does not recommend waiting indefinitely](https://docs.launchdarkly.com/sdk/server-side/node-js#initialize-the-client): if a connection keeps failing, an unbounded wait can block application startup.
-
 If flag data is unavailable at evaluation time, the evaluation returns a default value and the evaluation details report an error. For HTTP requests, pass `connect_timeout` (time to establish a connection) and `timeout` (total request time) in the provider's options array. Both default to three seconds and limit HTTP requests, not initialization.
 
 ## OpenFeature Specific Considerations
